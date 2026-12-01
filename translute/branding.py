@@ -19,6 +19,7 @@ NOME_INTERNO = "TransluteSuporteRemoto"   # processo, servico, pastas (sem espac
 NOME_EXIBICAO = "Translute Suporte Remoto"  # o que o usuario ve
 EMPRESA = "Translute"
 ORG = "br.com.translute"
+SITE = "https://www.grupolclog.com.br"     # link de suporte no Painel de Controle
 SERVIDOR = "35.184.62.163"               # VM rustdesk-relay no GCP (gcloud-lc)
 CHAVE = "9fFDffL41nzOUz3ZOargZJy2FWRh8IAmAGPh9ynQ2zU="
 # -----------------------------------------------------------------------------
@@ -84,6 +85,10 @@ def marca_codigo():
     trocar(rc, r'"LegalCopyright", "[^"]*"', f'"LegalCopyright", "Copyright (C) {EMPRESA}"', regex=True)
     trocar(rc, '"OriginalFilename", "rustdesk.exe"', f'"OriginalFilename", "{NOME_INTERNO}.exe"')
     trocar(rc, '"ProductName", "RustDesk"', f'"ProductName", "{NOME_EXIBICAO}"')
+
+    # Links de suporte em "Programas e Recursos" (gravados pelo preprocess.py do MSI).
+    trocar("res/msi/preprocess.py", '"https://github.com/rustdesk/rustdesk/issues/"', f'"{SITE}"')
+    trocar("res/msi/preprocess.py", '"https://github.com/rustdesk/rustdesk"', f'"{SITE}"', vezes=2)
 
     # Icones e logos.
     copiar("icon.ico", "res/icon.ico")              # MSI e atalhos
