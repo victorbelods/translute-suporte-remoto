@@ -99,6 +99,8 @@ def marca_codigo():
     trocar("res/msi/preprocess.py", '"https://github.com/rustdesk/rustdesk/issues/"', f'"{SITE}"')
     trocar("res/msi/preprocess.py", '"https://github.com/rustdesk/rustdesk"', f'"{SITE}"', vezes=2)
 
+    design()
+
     # Icones e logos.
     copiar("icon.ico", "res/icon.ico")              # MSI e atalhos
     copiar("icon.ico", "res/tray-icon.ico")         # bandeja
@@ -111,6 +113,66 @@ def marca_codigo():
     copiar("icon_256.png", "flutter/assets/icon.png")       # icone dentro do app
     copiar("logo_light.png", "flutter/assets/logo_light.png")  # topo, tema claro
     copiar("logo_dark.png", "flutter/assets/logo_dark.png")    # topo, tema escuro
+
+
+def design():
+    """Visual do DESIGN.md: branco/#f5f5f7, texto #1d1d1f, azul #0071e3 so nas acoes,
+    pilulas, cantos 20-28px, sem sombra, fonte Inter, tema claro travado."""
+    # Tema e fonte.
+    copiar("../translute_theme.dart", "flutter/lib/translute_theme.dart")
+    (RAIZ / "flutter/assets/fonts").mkdir(exist_ok=True)
+    for f in ("Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf"):
+        copiar(f"fonts/{f}", f"flutter/assets/fonts/{f}")
+    trocar("flutter/pubspec.yaml", "\n  fonts:\n    - family: GestureIcons\n",
+           "\n  fonts:\n"
+           "    - family: Inter\n"
+           "      fonts:\n"
+           "        - asset: assets/fonts/Inter-Regular.ttf\n"
+           "        - asset: assets/fonts/Inter-Medium.ttf\n"
+           "          weight: 500\n"
+           "        - asset: assets/fonts/Inter-SemiBold.ttf\n"
+           "          weight: 600\n"
+           "    - family: GestureIcons\n")
+
+    c = "flutter/lib/common.dart"
+    trocar(c, "import 'dart:async';\n", "import 'dart:async';\nimport 'translute_theme.dart';\n")
+    # Cores-base usadas direto pelas telas.
+    trocar(c, "static const Color grayBg = Color(0xFFEFEFF2);", "static const Color grayBg = Color(0xFFF5F5F7);")
+    trocar(c, "static const Color accent = Color(0xFF0071FF);", "static const Color accent = Color(0xFF0071E3);")
+    trocar(c, "static const Color accent50 = Color(0x770071FF);", "static const Color accent50 = Color(0x770071E3);")
+    trocar(c, "static const Color accent80 = Color(0xAA0071FF);", "static const Color accent80 = Color(0xAA0071E3);")
+    trocar(c, "static const Color border = Color(0xFFCCCCCC);", "static const Color border = Color(0xFFD6D6D6);")
+    trocar(c, "static const Color idColor = Color(0xFF00B6F0);", "static const Color idColor = Color(0xFF1D1D1F);")
+    trocar(c, "static const Color button = Color(0xFF2C8CFF);", "static const Color button = Color(0xFF0071E3);")
+    # Tema claro do RustDesk vira a base; o tema Translute e aplicado por cima.
+    trocar(c, "  static ThemeData lightTheme = ThemeData(", "  static ThemeData _rustdeskLightTheme = ThemeData(")
+    trocar(c, "class MyTheme {\n  MyTheme._();\n",
+           "class MyTheme {\n  MyTheme._();\n\n"
+           "  static ThemeData lightTheme = TransluteTheme.light(_rustdeskLightTheme, <ThemeExtension<dynamic>>[\n"
+           "    ColorThemeExtension.light.copyWith(\n"
+           "      border: TransluteColors.hairline,\n"
+           "      border2: TransluteColors.hairline,\n"
+           "      highlight: TransluteColors.controlGray,\n"
+           "      divider: TransluteColors.controlGray,\n"
+           "    ),\n"
+           "    TabbarTheme.light,\n"
+           "  ]);\n")
+
+    # O numero do PC e a informacao principal da tela: maior e seminegrito.
+    trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
+           "                        style: TextStyle(\n                          fontSize: 22,\n                        ),",
+           "                        style: TextStyle(\n                          fontSize: 26,\n"
+           "                          fontWeight: FontWeight.w600,\n                          letterSpacing: -0.5,\n"
+           "                          color: TransluteColors.ink,\n                        ),")
+    trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
+           "import 'package:flutter/material.dart';\n",
+           "import 'package:flutter/material.dart';\nimport 'package:flutter_hbb/translute_theme.dart';\n")
+
+    # Tema claro travado (a referencia e so clara).
+    trocar("libs/hbb_common/src/config.rs",
+           "pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();",
+           'pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = '
+           'RwLock::new(HashMap::from([("theme".to_owned(), "light".to_owned())]));')
 
 
 def marca_msi():

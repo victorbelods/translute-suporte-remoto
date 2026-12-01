@@ -56,3 +56,20 @@ Se o RustDesk mudar algum trecho que o `branding.py` troca, o build **falha** co
 - Ícone e logos: os arquivos em `translute/assets/`. O ícone é `icon.ico` mais os PNGs
   `icon_32`, `64`, `128`, `256` e `1024`. Os logos do topo do app têm no máximo 300×60
   na tela, e ficam em `logo_light.png` (tema claro) e `logo_dark.png` (tema escuro).
+
+## Visual (DESIGN.md)
+
+O visual segue a referência DESIGN.md (estilo "galeria branca"), aplicado por
+`translute/translute_theme.dart` por cima do tema claro do RustDesk:
+
+- fundo branco e faixas `#f5f5f7`, texto `#1d1d1f`, divisórias `#d6d6d6`;
+- um único azul, `#0071e3`, só nas ações principais; links em `#0066cc`;
+- botões e campos em pílula, diálogos com 28px e menus com 20px, **sem sombra**;
+- fonte Inter (licença OFL, em `assets/fonts/`), substituta do SF Pro indicada no DESIGN.md;
+- número do PC maior (26px, seminegrito);
+- tema claro travado, porque a referência só tem versão clara.
+
+## Acesso
+
+Sem senha. O técnico digita o número do PC, e a pessoa clica em **Aceitar** na tela dela.
+Isso fica travado no build (`CONFIG_TRAVADA` no `branding.py`: `approve-mode=click`).
