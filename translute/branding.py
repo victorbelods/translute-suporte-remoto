@@ -23,7 +23,12 @@ SITE = "https://www.grupolclog.com.br"     # link de suporte no Painel de Contro
 SERVIDOR = "35.184.62.163"               # VM rustdesk-relay no GCP (gcloud-lc)
 CHAVE = "9fFDffL41nzOUz3ZOargZJy2FWRh8IAmAGPh9ynQ2zU="
 CONFIG_TRAVADA = {
-    "approve-mode": "click",   # sem senha: so o numero + a pessoa clica em Aceitar
+    # approve-mode "" = senha OU clique. PC sem senha permanente: a pessoa clica em
+    # Aceitar (como antes). PC com senha definida pelo TI: entra direto com a senha
+    # (acesso nao supervisionado, como o AnyDesk).
+    "approve-mode": "",
+    # So senha permanente (definida pelo TI); nada de senha temporaria na tela.
+    "verification-method": "use-permanent-password",
     # Servidor registrado como configurado: some o aviso "configure seu proprio
     # servidor" e ninguem troca o servidor pela tela de configuracoes.
     "custom-rendezvous-server": SERVIDOR,
@@ -148,8 +153,9 @@ def design():
     trocar(c, "static const Color border = Color(0xFFCCCCCC);", "static const Color border = Color(0xFFD6D6D6);")
     trocar(c, "static const Color idColor = Color(0xFF00B6F0);", "static const Color idColor = Color(0xFF1D1D1F);")
     trocar(c, "static const Color button = Color(0xFF2C8CFF);", "static const Color button = Color(0xFF0071E3);")
-    # Tema claro do RustDesk vira a base; o tema Translute e aplicado por cima.
+    # Temas do RustDesk viram a base; os temas Translute sao aplicados por cima.
     trocar(c, "  static ThemeData lightTheme = ThemeData(", "  static ThemeData _rustdeskLightTheme = ThemeData(")
+    trocar(c, "  static ThemeData darkTheme = ThemeData(", "  static ThemeData _rustdeskDarkTheme = ThemeData(")
     trocar(c, "class MyTheme {\n  MyTheme._();\n",
            "class MyTheme {\n  MyTheme._();\n\n"
            "  static ThemeData lightTheme = TransluteTheme.light(_rustdeskLightTheme, <ThemeExtension<dynamic>>[\n"
@@ -160,6 +166,15 @@ def design():
            "      divider: TransluteColors.controlGray,\n"
            "    ),\n"
            "    TabbarTheme.light,\n"
+           "  ]);\n"
+           "  static ThemeData darkTheme = TransluteTheme.dark(_rustdeskDarkTheme, <ThemeExtension<dynamic>>[\n"
+           "    ColorThemeExtension.dark.copyWith(\n"
+           "      border: TransluteColors.glassEdge,\n"
+           "      border2: TransluteColors.glassEdge,\n"
+           "      highlight: TransluteColors.glassHover,\n"
+           "      divider: TransluteColors.glassEdge,\n"
+           "    ),\n"
+           "    TabbarTheme.dark,\n"
            "  ]);\n")
 
     # Tela inicial no layout do AnyDesk: uma coluna so, sem painel lateral
@@ -173,33 +188,94 @@ def design():
            "import 'package:flutter/material.dart';\n"
            "import 'package:flutter_hbb/translute_home.dart';\n"
            "import 'package:flutter_hbb/translute_theme.dart';\n")
-    # Barra de endereco larga, cartao #f5f5f7 de 28px, sem borda.
-    trocar(cp, "width: 320 + 20 * 2,", "width: double.infinity,")
+    # Fundo "palco" (noite + farois) atras da tela inicial.
+    trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
+           "    return Container(\n      color: Theme.of(context).scaffoldBackgroundColor,\n      child: ConnectionPage(),\n    );",
+           "    return TransluteStage(child: ConnectionPage());")
+    trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
+           "import 'package:flutter/material.dart';\n",
+           "import 'package:flutter/material.dart';\nimport 'package:flutter_hbb/translute_home.dart';\n")
+
+    # Barra de endereco: pilula de vidro numa linha so (logo | campo | Conectar | mais).
+    trocar(cp, "width: 320 + 20 * 2,\n      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),",
+           "width: double.infinity,\n      padding: const EdgeInsets.all(6),")
     trocar(cp, "          borderRadius: const BorderRadius.all(Radius.circular(13)),\n"
                "          border: Border.all(color: Theme.of(context).colorScheme.background)),",
-           "          color: TransluteColors.mist,\n"
-           "          borderRadius: const BorderRadius.all(Radius.circular(28))),")
+           "          color: TransluteColors.glass,\n"
+           "          border: Border.all(color: TransluteColors.glassEdge),\n"
+           "          borderRadius: const BorderRadius.all(Radius.circular(9999))),")
+    trocar(cp, "        child: Column(\n          children: [\n"
+               "            getConnectionPageTitle(context, false).marginOnly(bottom: 15),\n"
+               "            Row(\n              children: [\n",
+           "        child: Row(\n          children: [\n"
+           "            const TransluteBarLogo(),\n"
+           "            Expanded(child: Row(\n              children: [\n")
+    trocar(cp, "              ],\n            ),\n            Padding(\n"
+               "              padding: const EdgeInsets.only(top: 13.0),\n",
+           "              ],\n            )),\n            Padding(\n"
+           "              padding: const EdgeInsets.only(left: 8.0),\n")
+    trocar(cp, "                SizedBox(\n                  height: 28.0,\n                  child: ElevatedButton(",
+           "                SizedBox(\n                  height: 40.0,\n                  child: ElevatedButton(")
+    trocar(cp, "                  height: 28.0,\n                  width: 28.0,\n                  decoration: BoxDecoration(\n"
+               "                    border: Border.all(color: Theme.of(context).dividerColor),\n"
+               "                    borderRadius: BorderRadius.circular(8),",
+           "                  height: 40.0,\n                  width: 40.0,\n                  decoration: BoxDecoration(\n"
+           "                    color: const Color(0x14FFFFFF),\n"
+           "                    borderRadius: BorderRadius.circular(20),")
+    # Campo: Inter 15 sobre pilula escura translucida (o tema define as bordas).
+    trocar(cp, "                            fontFamily: 'WorkSans',\n                            fontSize: 22,\n                            height: 1.4,",
+           "                            fontFamily: 'Inter',\n                            fontSize: 15,\n                            letterSpacing: -0.22,\n                            height: 1.2,")
+    trocar(cp, "                              filled: false,\n                              counterText: '',",
+           "                              filled: true,\n                              counterText: '',")
+    trocar(cp, "                                  : translate('Enter Remote ID'),\n"
+               "                              contentPadding: const EdgeInsets.symmetric(\n"
+               "                                  horizontal: 15, vertical: 13)),",
+           "                                  : 'Digite o número do computador para conectar',\n"
+           "                              contentPadding: const EdgeInsets.symmetric(\n"
+           "                                  horizontal: 18, vertical: 12)),")
     trocar(cp, "constraints: const BoxConstraints(maxWidth: 600), child: w);",
-           "constraints: const BoxConstraints(maxWidth: 960), child: w);")
-    # "Este dispositivo" + numero grande entre a barra de endereco e as sessoes.
-    trocar(cp, "            ).marginOnly(top: 22),\n            SizedBox(height: 12),\n",
-           "            ).marginOnly(top: 22, right: 12),\n            TransluteHero(model: gFFI.serverModel),\n")
+           "constraints: const BoxConstraints(maxWidth: 860), child: w);")
+    # Barra centralizada; "Este dispositivo" entre a barra e as sessoes (sem divisoria).
+    trocar(cp, "            Row(\n              children: [\n                Flexible(child: _buildRemoteIDTextField(context)),",
+           "            Row(\n              mainAxisAlignment: MainAxisAlignment.center,\n"
+           "              children: [\n                Flexible(child: _buildRemoteIDTextField(context)),")
+    trocar(cp, "            ).marginOnly(top: 22),\n            SizedBox(height: 12),\n            Divider().paddingOnly(right: 12),\n",
+           "            ).marginOnly(top: 18, right: 12),\n            TransluteHero(model: gFFI.serverModel),\n")
+
+    # Cartoes das sessoes: vidro translucido (sem os blocos coloridos), borda fina
+    # que acende no hover, nome em branco, cantos de 20px.
+    pc = "flutter/lib/common/widgets/peer_card.dart"
+    trocar(pc, "final double _cardRadius = 16;", "final double _cardRadius = 20;")
+    trocar(pc, "border: Border.all(color: Colors.transparent, width: _borderWidth),",
+           "border: Border.all(color: const Color(0x1AFFFFFF), width: 1),", vezes=2)
+    trocar(pc, "              color: Theme.of(context).colorScheme.primary,\n              width: _borderWidth),",
+           "              color: const Color(0x38FFFFFF),\n              width: 1),")
+    trocar(pc, "                    color: str2color('${peer.id}${peer.platform}', 0x7f),\n                    child: Row(",
+           "                    color: const Color(0x0FFFFFFF),\n                    child: Row(")
+    trocar(pc, "getPlatformImage(peer.platform, size: 60),", "getPlatformImage(peer.platform, size: 44),")
+    trocar(pc, "                                        style: const TextStyle(\n"
+               "                                            color: Colors.white70,\n"
+               "                                            fontSize: 12),",
+           "                                        style: const TextStyle(\n"
+           "                                            fontFamily: 'Inter',\n"
+           "                                            color: Colors.white,\n"
+           "                                            fontWeight: FontWeight.w600,\n"
+           "                                            fontSize: 13),")
+    trocar(pc, "                Container(\n                  color: Theme.of(context).colorScheme.background,\n                  child: Row(\n"
+               "                    mainAxisAlignment: MainAxisAlignment.spaceBetween,",
+           "                Container(\n                  color: const Color(0x08FFFFFF),\n                  child: Row(\n"
+           "                    mainAxisAlignment: MainAxisAlignment.spaceBetween,")
 
     # Sessao remota abre ajustada a janela (como o AnyDesk), nao em tamanho original.
     trocar("libs/hbb_common/src/config.rs",
            'keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),',
            'keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),')
 
-    # Garantia extra do "so clique" na decisao da conexao (alem da config travada).
-    trocar("libs/hbb_common/src/password_security.rs",
-           'let mode = Config::get_option("approve-mode");',
-           'let mode = "click".to_owned();')
-
-    # Tema claro travado (a referencia e so clara).
+    # Tema escuro travado (prototipo aprovado: palco escuro + vidro).
     trocar("libs/hbb_common/src/config.rs",
            "pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = Default::default();",
            'pub static ref OVERWRITE_LOCAL_SETTINGS: RwLock<HashMap<String, String>> = '
-           'RwLock::new(HashMap::from([("theme".to_owned(), "light".to_owned())]));')
+           'RwLock::new(HashMap::from([("theme".to_owned(), "dark".to_owned())]));')
 
 
 def marca_msi():

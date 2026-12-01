@@ -57,22 +57,24 @@ Se o RustDesk mudar algum trecho que o `branding.py` troca, o build **falha** co
   `icon_32`, `64`, `128`, `256` e `1024`. Os logos do topo do app têm no máximo 300×60
   na tela, e ficam em `logo_light.png` (tema claro) e `logo_dark.png` (tema escuro).
 
-## Visual (DESIGN.md)
+## Visual
 
-O visual segue a referência DESIGN.md (estilo "galeria branca"), aplicado por
-`translute/translute_theme.dart` por cima do tema claro do RustDesk:
+Protótipo aprovado em 01/12/2026: https://claude.ai/artifact/AuV5QxfmQ1A1WkLFhGNJke
+Mistura o layout do AnyDesk, o acabamento da Apple (DESIGN.md), cartões de vidro e a
+fluidez da referência TTM. Aplicado por `translute/translute_theme.dart` (tema escuro
+travado) e `translute/translute_home.dart`:
 
-- fundo branco e faixas `#f5f5f7`, texto `#1d1d1f`, divisórias `#d6d6d6`;
-- um único azul, `#0071e3`, só nas ações principais; links em `#0066cc`;
-- botões e campos em pílula, diálogos com 28px e menus com 20px, **sem sombra**;
-- fonte Inter (licença OFL, em `assets/fonts/`), substituta do SF Pro indicada no DESIGN.md;
-- tela inicial no layout do AnyDesk (`translute/translute_home.dart`): uma coluna só,
-  barra de endereço larga no topo, "Este dispositivo" com o número grande (40px) e
-  botão Copiar, e as sessões recentes embaixo. Sem painel lateral e sem campo de senha;
-- sessão remota abre ajustada à janela (como o AnyDesk);
-- tema claro travado, porque a referência só tem versão clara.
+- palco escuro `#07090d` com brilho de faróis (`TransluteStage`);
+- barra de endereço em pílula de vidro numa linha só: logo, campo, Conectar, mais;
+- "Este dispositivo" com o número em 72px branco, Copiar e instrução (`TransluteHero`);
+- sessões em cartões de vidro translúcido, borda fina que acende no hover;
+- fonte Inter (OFL, em `assets/fonts/`); azul `#0071e3` só nas ações;
+- sessão remota abre ajustada à janela (como o AnyDesk).
 
 ## Acesso
 
-Sem senha. O técnico digita o número do PC, e a pessoa clica em **Aceitar** na tela dela.
-Isso fica travado no build (`CONFIG_TRAVADA` no `branding.py`: `approve-mode=click`).
+- PC **sem** senha definida: o técnico digita o número e a pessoa clica em **Aceitar**.
+- PC **com** senha permanente definida pelo TI: entra direto com a senha, sem aceite
+  (acesso não supervisionado, como o AnyDesk).
+- Senha temporária na tela fica desligada (`verification-method=use-permanent-password`).
+Travado em `CONFIG_TRAVADA` no `branding.py`.
