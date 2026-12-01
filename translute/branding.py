@@ -20,11 +20,15 @@ NOME_EXIBICAO = "Translute Suporte Remoto"  # o que o usuario ve
 EMPRESA = "Translute"
 ORG = "br.com.translute"
 SITE = "https://www.grupolclog.com.br"     # link de suporte no Painel de Controle
-CONFIG_TRAVADA = {
-    "approve-mode": "click",   # sem senha: so o numero + a pessoa clica em Aceitar
-}
 SERVIDOR = "35.184.62.163"               # VM rustdesk-relay no GCP (gcloud-lc)
 CHAVE = "9fFDffL41nzOUz3ZOargZJy2FWRh8IAmAGPh9ynQ2zU="
+CONFIG_TRAVADA = {
+    "approve-mode": "click",   # sem senha: so o numero + a pessoa clica em Aceitar
+    # Servidor registrado como configurado: some o aviso "configure seu proprio
+    # servidor" e ninguem troca o servidor pela tela de configuracoes.
+    "custom-rendezvous-server": SERVIDOR,
+    "key": CHAVE,
+}
 # -----------------------------------------------------------------------------
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -158,15 +162,38 @@ def design():
            "    TabbarTheme.light,\n"
            "  ]);\n")
 
-    # O numero do PC e a informacao principal da tela: maior e seminegrito.
+    # Tela inicial no layout do AnyDesk: uma coluna so, sem painel lateral
+    # (que tinha o campo de senha), "Este dispositivo" em destaque no topo.
+    copiar("../translute_home.dart", "flutter/lib/translute_home.dart")
     trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
-           "                        style: TextStyle(\n                          fontSize: 22,\n                        ),",
-           "                        style: TextStyle(\n                          fontSize: 26,\n"
-           "                          fontWeight: FontWeight.w600,\n                          letterSpacing: -0.5,\n"
-           "                          color: TransluteColors.ink,\n                        ),")
-    trocar("flutter/lib/desktop/pages/desktop_home_page.dart",
-           "import 'package:flutter/material.dart';\n",
-           "import 'package:flutter/material.dart';\nimport 'package:flutter_hbb/translute_theme.dart';\n")
+           "        buildLeftPane(context),\n        if (!isIncomingOnly) const VerticalDivider(width: 1),\n",
+           "        if (isIncomingOnly) buildLeftPane(context),\n")
+    cp = "flutter/lib/desktop/pages/connection_page.dart"
+    trocar(cp, "import 'package:flutter/material.dart';\n",
+           "import 'package:flutter/material.dart';\n"
+           "import 'package:flutter_hbb/translute_home.dart';\n"
+           "import 'package:flutter_hbb/translute_theme.dart';\n")
+    # Barra de endereco larga, cartao #f5f5f7 de 28px, sem borda.
+    trocar(cp, "width: 320 + 20 * 2,", "width: double.infinity,")
+    trocar(cp, "          borderRadius: const BorderRadius.all(Radius.circular(13)),\n"
+               "          border: Border.all(color: Theme.of(context).colorScheme.background)),",
+           "          color: TransluteColors.mist,\n"
+           "          borderRadius: const BorderRadius.all(Radius.circular(28))),")
+    trocar(cp, "constraints: const BoxConstraints(maxWidth: 600), child: w);",
+           "constraints: const BoxConstraints(maxWidth: 960), child: w);")
+    # "Este dispositivo" + numero grande entre a barra de endereco e as sessoes.
+    trocar(cp, "            ).marginOnly(top: 22),\n            SizedBox(height: 12),\n",
+           "            ).marginOnly(top: 22, right: 12),\n            TransluteHero(model: gFFI.serverModel),\n")
+
+    # Sessao remota abre ajustada a janela (como o AnyDesk), nao em tamanho original.
+    trocar("libs/hbb_common/src/config.rs",
+           'keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),',
+           'keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),')
+
+    # Garantia extra do "so clique" na decisao da conexao (alem da config travada).
+    trocar("libs/hbb_common/src/password_security.rs",
+           'let mode = Config::get_option("approve-mode");',
+           'let mode = "click".to_owned();')
 
     # Tema claro travado (a referencia e so clara).
     trocar("libs/hbb_common/src/config.rs",

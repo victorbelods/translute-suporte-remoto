@@ -93,10 +93,10 @@ class TransluteTheme {
           shape: pill,
         ),
       ),
-      // Campos em pilula sobre #f5f5f7; foco com contorno azul de 1px.
+      // Campos em pilula branca com contorno fino; foco com contorno azul de 1px.
       inputDecorationTheme: base.inputDecorationTheme.copyWith(
         filled: true,
-        fillColor: TransluteColors.mist,
+        fillColor: TransluteColors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(980),
           borderSide: BorderSide.none,

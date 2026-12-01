@@ -66,7 +66,10 @@ O visual segue a referência DESIGN.md (estilo "galeria branca"), aplicado por
 - um único azul, `#0071e3`, só nas ações principais; links em `#0066cc`;
 - botões e campos em pílula, diálogos com 28px e menus com 20px, **sem sombra**;
 - fonte Inter (licença OFL, em `assets/fonts/`), substituta do SF Pro indicada no DESIGN.md;
-- número do PC maior (26px, seminegrito);
+- tela inicial no layout do AnyDesk (`translute/translute_home.dart`): uma coluna só,
+  barra de endereço larga no topo, "Este dispositivo" com o número grande (40px) e
+  botão Copiar, e as sessões recentes embaixo. Sem painel lateral e sem campo de senha;
+- sessão remota abre ajustada à janela (como o AnyDesk);
 - tema claro travado, porque a referência só tem versão clara.
 
 ## Acesso
