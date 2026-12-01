@@ -20,6 +20,9 @@ NOME_EXIBICAO = "Translute Suporte Remoto"  # o que o usuario ve
 EMPRESA = "Translute"
 ORG = "br.com.translute"
 SITE = "https://www.grupolclog.com.br"     # link de suporte no Painel de Controle
+CONFIG_TRAVADA = {
+    "approve-mode": "click",   # sem senha: so o numero + a pessoa clica em Aceitar
+}
 SERVIDOR = "35.184.62.163"               # VM rustdesk-relay no GCP (gcloud-lc)
 CHAVE = "9fFDffL41nzOUz3ZOargZJy2FWRh8IAmAGPh9ynQ2zU="
 # -----------------------------------------------------------------------------
@@ -54,6 +57,12 @@ def marca_codigo():
            f'pub const RENDEZVOUS_SERVERS: &[&str] = &["{SERVIDOR}"];', regex=True)
     trocar(cfg, r'pub const RS_PUB_KEY: &str = "[^"]*";',
            f'pub const RS_PUB_KEY: &str = "{CHAVE}";', regex=True)
+
+    # Configuracoes travadas (OVERWRITE_SETTINGS vence o que o usuario salvar).
+    # approve-mode=click: sem senha; o tecnico digita o numero e a pessoa clica em Aceitar.
+    travadas = ", ".join(f'("{k}".to_owned(), "{v}".to_owned())' for k, v in CONFIG_TRAVADA.items())
+    trocar(cfg, "pub static ref OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = Default::default();",
+           f"pub static ref OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([{travadas}]));")
 
     # Traducoes: "RustDesk" vira o nome de exibicao (com espaco), nao o interno.
     trocar("src/lang.rs", "let app_name = crate::get_app_name();",
