@@ -40,10 +40,21 @@ missing = [n for n in KEEP if n not in by_name]
 if missing:
     sys.exit(f"Passos nao encontrados no upstream: {missing}")
 
+# Downloads do GitHub as vezes falham na hora (ex.: "618 jwt:expired" no CDN).
+# Nos passos PowerShell, troca Invoke-WebRequest por uma versao com novas tentativas.
+RETRY_FN = (
+    "function Get-Retry($Uri, $OutFile) { for ($i = 1; $i -le 6; $i++) { "
+    "try { Invoke-WebRequest -Uri $Uri -OutFile $OutFile; return } "
+    "catch { Write-Host \"download falhou (tentativa $i): $_\"; Start-Sleep -Seconds 20 } }; "
+    "throw \"download falhou 6x: $Uri\" }\n"
+)
+
 steps = []
 for n in KEEP:
     s = by_name[n]
     s.pop("if", None)  # so sobraram condicoes de arm64/cache, irrelevantes aqui
+    if "Invoke-WebRequest -Uri" in s.get("run", "") and s.get("shell") in (None, "pwsh", "powershell"):
+        s["run"] = RETRY_FN + s["run"].replace("Invoke-WebRequest -Uri", "Get-Retry -Uri")
     steps.append(s)
     if n == "Checkout source code":
         steps.append({
