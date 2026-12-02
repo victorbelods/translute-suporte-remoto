@@ -773,6 +773,13 @@ fn start_grab_loop() {
         rdev::set_is_main_thread(false);
         #[cfg(target_os = "windows")]
         rdev::set_event_popup(false);
+        // Translute: o hook global chama ToUnicodeEx em toda tecla quando
+        // GET_KEY_UNICODE=true (padrao do rdev), e isso consome o estado das
+        // teclas mortas do Windows -> acentos duplicados ("´´a") no PC local
+        // enquanto o app esta aberto. So liga quando uma sessao assume o
+        // teclado (update_grab_get_key_name) e volta a false no Wait.
+        #[cfg(target_os = "windows")]
+        rdev::set_get_key_unicode(false);
         if let Err(error) = rdev::grab(func) {
             log::error!("rdev Error: {:?}", error)
         }
