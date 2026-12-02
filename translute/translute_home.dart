@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart' show setPasswordDialog;
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/translute_theme.dart';
 
@@ -114,6 +115,18 @@ class TransluteHero extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14)),
             icon: const Icon(Icons.copy_rounded, size: 15),
             label: const Text('Copiar número'),
+          ),
+          const SizedBox(height: 10),
+          // Acesso nao supervisionado (como no AnyDesk): define a senha permanente deste PC.
+          // Com a senha, o tecnico entra com numero + senha, sem precisar de Aceitar.
+          // Pede elevacao (UAC) quando instalado, igual ao "Desbloquear seguranca" do AnyDesk.
+          TextButton.icon(
+            onPressed: () async {
+              if (bind.mainIsInstalled() && !await callMainCheckSuperUserPermission()) return;
+              setPasswordDialog();
+            },
+            icon: const Icon(Icons.lock_open_rounded, size: 15),
+            label: const Text('Acesso não supervisionado'),
           ),
           const SizedBox(height: 14),
           const Text(
