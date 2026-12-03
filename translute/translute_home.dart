@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart' show setPasswordDialog;
 import 'package:flutter_hbb/models/server_model.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/translute_theme.dart';
 
 const _f = TransluteTheme.font;
