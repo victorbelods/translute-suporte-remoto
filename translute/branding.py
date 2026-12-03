@@ -16,7 +16,7 @@ from pathlib import Path
 
 # ---- Configuracao da marca -------------------------------------------------
 NOME_INTERNO = "TransluteSuporteRemoto"   # processo, servico, pastas (sem espaco)
-NOME_EXIBICAO = "Translute Suporte Remoto"  # o que o usuario ve
+NOME_EXIBICAO = "Suporte TI"  # o que o usuario ve
 EMPRESA = "Translute"
 ORG = "br.com.translute"
 SITE = "https://www.grupolclog.com.br"     # link de suporte no Painel de Controle
