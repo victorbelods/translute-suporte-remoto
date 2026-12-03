@@ -67,6 +67,18 @@ def marca_codigo():
     trocar(cfg, r'pub const RS_PUB_KEY: &str = "[^"]*";',
            f'pub const RS_PUB_KEY: &str = "{CHAVE}";', regex=True)
 
+    # Configuracoes > Seguranca: quadro "Acesso nao supervisionado" FORA do cadeado da aba
+    # (o app ja foi instalado por admin; definir a senha nao pede UAC). O resto da aba segue travado.
+    sp = "flutter/lib/desktop/pages/desktop_setting_page.dart"
+    trocar(sp, "            _lock(locked, 'Unlock Security Settings', () {",
+           "            _Card(title: 'Acesso não supervisionado', children: [\n"
+           "              Text('Define uma senha para o TI acessar este computador sem que alguém precise clicar em Aceitar. '\n"
+           "                  'Sem essa senha, todo acesso continua precisando ser aceito aqui na tela.',\n"
+           "                  style: const TextStyle(fontSize: 13)).marginOnly(left: 16, right: 16, bottom: 8),\n"
+           "              _Button('Definir senha de acesso', () => setPasswordDialog()),\n"
+           "            ]),\n"
+           "            _lock(locked, 'Unlock Security Settings', () {")
+
     # Configuracoes travadas (OVERWRITE_SETTINGS vence o que o usuario salvar).
     # approve-mode=click: sem senha; o tecnico digita o numero e a pessoa clica em Aceitar.
     travadas = ", ".join(f'("{k}".to_owned(), "{v}".to_owned())' for k, v in CONFIG_TRAVADA.items())
