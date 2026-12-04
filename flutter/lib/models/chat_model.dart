@@ -22,6 +22,7 @@ import '../common/widgets/overlay.dart';
 import '../desktop/pages/server_page.dart' show checkClickTime;
 import '../main.dart';
 import 'model.dart';
+import 'package:flutter_hbb/translute_aguarde.dart';
 
 class MessageKey {
   final String peerId;
@@ -387,6 +388,14 @@ class ChatModel with ChangeNotifier {
       return;
     }
     if (text.isEmpty) return;
+    if (isTiAguardeMsg(text)) {
+      // Aviso "TI trabalhando": nao vira mensagem de chat.
+      if (desktopType == DesktopType.cm) {
+        tiAguarde.value = text.endsWith('1');
+        if (tiAguarde.value) await showCmWindow();
+      }
+      return;
+    }
     if (desktopType == DesktopType.cm) {
       await showCmWindow();
     }

@@ -85,6 +85,21 @@ def marca_codigo():
     trocar(cfg, "pub static ref OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = Default::default();",
            f"pub static ref OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([{travadas}]));")
 
+    # Sessao abre AJUSTADA a janela (adaptive) em vez da resolucao real (original).
+    # O campo salvo por computador muda de nome para descartar o "original" ja gravado
+    # nos computadores acessados antes; a escolha feita depois na sessao continua valendo.
+    trocar(cfg, 'keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),',
+           'keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),')
+    trocar(cfg, '        default = "PeerConfig::default_view_style",\n'
+                '        deserialize_with = "PeerConfig::deserialize_view_style",\n'
+                '        skip_serializing_if = "String::is_empty"\n'
+                '    )]\n    pub view_style: String,',
+           '        rename = "view_style_tsr",\n'
+           '        default = "PeerConfig::default_view_style",\n'
+           '        deserialize_with = "PeerConfig::deserialize_view_style",\n'
+           '        skip_serializing_if = "String::is_empty"\n'
+           '    )]\n    pub view_style: String,')
+
     # Traducoes: "RustDesk" vira o nome de exibicao (com espaco), nao o interno.
     trocar("src/lang.rs", "let app_name = crate::get_app_name();",
            f'let app_name = "{NOME_EXIBICAO}".to_owned();')

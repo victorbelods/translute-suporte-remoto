@@ -21,6 +21,7 @@ import '../../common/widgets/chat_page.dart';
 import '../../models/file_model.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
+import '../../translute_aguarde.dart';
 
 /// Set only by this window's own close control, and only once the user has confirmed. Any other
 /// way the window can go - a session logout closing every window, the window manager, a native
@@ -183,6 +184,9 @@ class ConnectionManagerState extends State<ConnectionManager>
       }
     }
 
+    if (serverModel.clients.isEmpty && tiAguarde.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => tiAguarde.value = false);
+    }
     return serverModel.clients.isEmpty
         ? Column(
             children: [
@@ -197,7 +201,9 @@ class ConnectionManagerState extends State<ConnectionManager>
         : Listener(
             onPointerDown: pointerHandler,
             onPointerMove: pointerHandler,
-            child: DesktopTab(
+            child: Column(children: [
+              const TiAguardeBanner(),
+              Expanded(child: DesktopTab(
               showTitle: false,
               showMaximize: false,
               showMinimize: true,
@@ -272,7 +278,8 @@ class ConnectionManagerState extends State<ConnectionManager>
                   );
                 },
               ),
-            ),
+            )),
+            ]),
           );
   }
 

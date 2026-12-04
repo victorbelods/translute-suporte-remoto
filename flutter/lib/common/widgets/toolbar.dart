@@ -15,6 +15,7 @@ import 'package:flutter_hbb/models/shortcut_model.dart';
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_hbb/translute_aguarde.dart';
 
 bool isEditOsPassword = false;
 const String kPeerOptionAllowWaylandKeyboard = 'allow-wayland-keyboard';
@@ -464,6 +465,19 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
   }
 
   List<TTextMenu> v = [];
+  // Suporte TI: aviso "TI trabalhando" no painel do usuario
+  if (isDefaultConn && perms['keyboard'] != false) {
+    final avisoLigado = tiAguardeTecnico[id] ?? false;
+    v.add(TTextMenu(
+        child: Text(avisoLigado
+            ? 'Desligar aviso "TI trabalhando"'
+            : 'Mostrar aviso "TI trabalhando"'),
+        onPressed: () {
+          tiAguardeTecnico[id] = !avisoLigado;
+          bind.sessionSendChat(
+              sessionId: sessionId, text: tiAguardeMsg(!avisoLigado));
+        }));
+  }
   // elevation
   if (isDefaultConn &&
       perms['keyboard'] != false &&
